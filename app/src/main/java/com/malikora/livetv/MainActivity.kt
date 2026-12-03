@@ -29,6 +29,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import org.json.JSONObject
 
 private val PageBg = Color(0xFF090D12)
 private val CardBg = Color(0xFF151D25)
@@ -37,7 +38,36 @@ private val Green = Color(0xFF20B56B)
 private val TextMain = Color(0xFFF5F7FA)
 private val TextMuted = Color(0xFF9BA8B5)
 
-data class TvChannel(val name: String, val category: String, val streamUrl: String = "")
+data class TvChannel(
+    val id: String,
+    val name: String,
+    val category: String,
+    val streamUrl: String,
+    val authorized: Boolean,
+    val description: String
+) {
+    val isPlayable: Boolean get() = authorized && streamUrl.isNotBlank()
+}
+
+private fun loadChannelCatalog(context: android.content.Context): List<TvChannel> {
+    return try {
+        val json = context.assets.open("channels.json").bufferedReader().use { it.readText() }
+        val entries = JSONObject(json).getJSONArray("channels")
+        List(entries.length()) { index ->
+            val item = entries.getJSONObject(index)
+            TvChannel(
+                id = item.getString("id"),
+                name = item.getString("name"),
+                category = item.getString("category"),
+                streamUrl = item.optString("streamUrl", ""),
+                authorized = item.optBoolean("authorized", false),
+                description = item.optString("description", "Official stream permission is pending.")
+            )
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,20 +82,8 @@ fun MalikoraApp() {
     var selected by remember { mutableStateOf<TvChannel?>(null) }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
-    val channels = remember {
-        listOf(
-            TvChannel("ARY News", "News"),
-            TvChannel("Geo News", "News"),
-            TvChannel("Dunya News", "News"),
-            TvChannel("Express News", "News"),
-            TvChannel("Hum TV", "Entertainment"),
-            TvChannel("ARY Digital", "Entertainment"),
-            TvChannel("PTV Home", "Entertainment"),
-            TvChannel("PTV Sports", "Sports"),
-            TvChannel("Ten Sports", "Sports"),
-            TvChannel("Cartoon Network", "Kids")
-        )
-    }
+    val context = LocalContext.current
+    val channels = remember { loadChannelCatalog(context) }
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = PageBg, surface = CardBg, primary = Accent,
@@ -197,7 +215,7 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
     var playerError by remember { mutableStateOf<String?>(null) }
     val player = remember(channel) {
         ExoPlayer.Builder(context).build().apply {
-            if (channel.streamUrl.isNotBlank()) {
+            if (channel.isPlayable) {
                 setMediaItem(MediaItem.fromUri(channel.streamUrl))
                 prepare()
                 playWhenReady = true
@@ -233,9 +251,9 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
                 )
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                    Text("STREAM NOT CONFIGURED", color = Accent, fontWeight = FontWeight.Bold)
+                    Text("OFFICIAL STREAM PENDING", color = Accent, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
-                    Text("This channel will play here after an authorized live stream is added.", color = TextMuted, fontSize = 13.sp)
+                    Text(channel.description, color = TextMuted, fontSize = 13.sp)
                 }
             }
         }
@@ -247,7 +265,11 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
                 Text("Playback error: $playerError", color = Accent, fontSize = 13.sp)
             }
             Spacer(Modifier.height(16.dp))
-            Text("Live playback uses the built-in Android player. Only authorized stream links will be enabled.", color = TextMuted, fontSize = 13.sp)
+            Text(
+                if (channel.isPlayable) "Playing with the built-in Android player."
+                else "This channel will play here after the broadcaster authorizes an in-app stream.",
+                color = TextMuted, fontSize = 13.sp
+            )
         }
     }
 }
