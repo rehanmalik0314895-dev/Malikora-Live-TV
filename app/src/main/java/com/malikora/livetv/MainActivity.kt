@@ -23,11 +23,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.compose.PlayerSurface
+import androidx.media3.ui.PlayerView
 
 private val PageBg = Color(0xFF090D12)
 private val CardBg = Color(0xFF151D25)
@@ -225,7 +226,11 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             if (channel.streamUrl.isNotBlank()) {
-                PlayerSurface(player = player, modifier = Modifier.fillMaxSize())
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { viewContext -> PlayerView(viewContext).apply { this.player = player } },
+                    update = { it.player = player }
+                )
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                     Text("STREAM NOT CONFIGURED", color = Accent, fontWeight = FontWeight.Bold)
