@@ -1,18 +1,88 @@
-[
-  {
-    "name": "ARY News",
-    "category": "News",
-    "logo": "",
-    "streamUrl": "",
-    "authorized": false,
-    "notes": "Add a stream URL only when you have permission to distribute it."
-  },
-  {
-    "name": "Geo News",
-    "category": "News",
-    "logo": "",
-    "streamUrl": "",
-    "authorized": false,
-    "notes": "Add a stream URL only when you have permission to distribute it."
-  }
-]
+{
+  "schemaVersion": 1,
+  "playbackEngine": "AndroidX Media3 ExoPlayer",
+  "streamFormat": "HLS",
+  "policy": "Only add direct stream URLs when the broadcaster has expressly authorized playback inside this app.",
+  "channels": [
+    {
+      "id": "ary-news",
+      "name": "ARY News",
+      "category": "News",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "ARY News in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "geo-news",
+      "name": "Geo News",
+      "category": "News",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Geo News in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "dunya-news",
+      "name": "Dunya News",
+      "category": "News",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Dunya News in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "express-news",
+      "name": "Express News",
+      "category": "News",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Express News in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "hum-tv",
+      "name": "Hum TV",
+      "category": "Entertainment",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Hum TV in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "ary-digital",
+      "name": "ARY Digital",
+      "category": "Entertainment",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "ARY Digital in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "ptv-home",
+      "name": "PTV Home",
+      "category": "Entertainment",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "PTV Home in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "ptv-sports",
+      "name": "PTV Sports",
+      "category": "Sports",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "PTV Sports in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "ten-sports",
+      "name": "Ten Sports",
+      "category": "Sports",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Ten Sports in-app streaming permission and a direct HLS address are required before activation."
+    },
+    {
+      "id": "cartoon-network",
+      "name": "Cartoon Network",
+      "category": "Kids",
+      "streamUrl": "",
+      "authorized": false,
+      "description": "Cartoon Network in-app streaming permission and a direct HLS address are required before activation."
+    }
+  ]
+}
