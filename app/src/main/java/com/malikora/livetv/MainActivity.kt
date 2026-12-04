@@ -312,30 +312,11 @@ private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
                 webViewClient = WebViewClient()
                 webChromeClient = WebChromeClient()
                 setBackgroundColor(android.graphics.Color.BLACK)
-                val html = """
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-                      <style>
-                        html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-                        iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
-                      </style>
-                    </head>
-                    <body>
-                      <iframe
-                        src="https://www.youtube.com/embed/$safeId?autoplay=0&controls=1&playsinline=1&rel=0&fs=1"
-                        title="YouTube live player"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allowfullscreen>
-                      </iframe>
-                    </body>
-                    </html>
-                """.trimIndent()
-                // YouTube requires the embedding app to identify itself via the page Referer.
-                // For a bundled HTML page, Android's base URL supplies that identity.
-                loadDataWithBaseURL("https://com.malikora.livetv/", html, "text/html", "UTF-8", null)
+                // YouTube requires an HTTP Referer from Android WebView.
+                // Send the app package identity explicitly on the top-level embed request.
+                val embedUrl = "https://www.youtube.com/embed/$safeId?autoplay=0&controls=1&playsinline=1&rel=0&fs=1"
+                val headers = mapOf("Referer" to "https://com.malikora.livetv")
+                loadUrl(embedUrl, headers)
             }
         },
         update = { webView ->
