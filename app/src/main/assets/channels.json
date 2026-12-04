@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "playbackEngine": "AndroidX Media3 ExoPlayer",
   "streamFormat": "HLS",
-  "policy": "Only add direct stream URLs when the broadcaster has expressly authorized playback inside this app.",
+  "policy": "YouTube videos must be embedded only through the official YouTube player, for videos whose owners allow embedding. Do not extract, download, or rebroadcast YouTube streams. Direct stream URLs require express broadcaster authorization.",
   "channels": [
     {
       "id": "ary-news",
@@ -10,7 +10,8 @@
       "category": "News",
       "streamUrl": "",
       "authorized": false,
-      "description": "ARY News in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "geo-news",
@@ -18,7 +19,8 @@
       "category": "News",
       "streamUrl": "",
       "authorized": false,
-      "description": "Geo News in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "dunya-news",
@@ -26,7 +28,8 @@
       "category": "News",
       "streamUrl": "",
       "authorized": false,
-      "description": "Dunya News in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "express-news",
@@ -34,7 +37,8 @@
       "category": "News",
       "streamUrl": "",
       "authorized": false,
-      "description": "Express News in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "hum-tv",
@@ -42,7 +46,8 @@
       "category": "Entertainment",
       "streamUrl": "",
       "authorized": false,
-      "description": "Hum TV in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "ary-digital",
@@ -50,7 +55,8 @@
       "category": "Entertainment",
       "streamUrl": "",
       "authorized": false,
-      "description": "ARY Digital in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "ptv-home",
@@ -58,7 +64,8 @@
       "category": "Entertainment",
       "streamUrl": "",
       "authorized": false,
-      "description": "PTV Home in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "ptv-sports",
@@ -66,7 +73,8 @@
       "category": "Sports",
       "streamUrl": "",
       "authorized": false,
-      "description": "PTV Sports in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "ten-sports",
@@ -74,7 +82,8 @@
       "category": "Sports",
       "streamUrl": "",
       "authorized": false,
-      "description": "Ten Sports in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     },
     {
       "id": "cartoon-network",
@@ -82,7 +91,8 @@
       "category": "Kids",
       "streamUrl": "",
       "authorized": false,
-      "description": "Cartoon Network in-app streaming permission and a direct HLS address are required before activation."
+      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
+      "youtubeVideoId": ""
     }
   ]
 }
