@@ -296,6 +296,16 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
 }
 
 
+
+private fun android.content.Context.findActivity(): android.app.Activity? {
+    var current: android.content.Context = this
+    while (current is android.content.ContextWrapper) {
+        if (current is android.app.Activity) return current
+        current = current.baseContext
+    }
+    return current as? android.app.Activity
+}
+
 @Composable
 private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
     val safeId = remember(videoId) {
@@ -311,7 +321,51 @@ private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
                 settings.mediaPlaybackRequiresUserGesture = true
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webViewClient = WebViewClient()
-                webChromeClient = WebChromeClient()
+                webChromeClient = object : WebChromeClient() {
+                    private var fullscreenView: View? = null
+                    private var fullscreenCallback: CustomViewCallback? = null
+                    private var previousSystemUiVisibility: Int = 0
+
+                    override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                        if (view == null) return
+                        if (fullscreenView != null) {
+                            callback?.onCustomViewHidden()
+                            return
+                        }
+                        val activity = viewContext.findActivity()
+                        val decor = activity?.window?.decorView as? android.widget.FrameLayout
+                        if (decor == null) {
+                            callback?.onCustomViewHidden()
+                            return
+                        }
+                        fullscreenView = view
+                        fullscreenCallback = callback
+                        previousSystemUiVisibility = decor.systemUiVisibility
+                        decor.addView(
+                            view,
+                            android.widget.FrameLayout.LayoutParams(
+                                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                            )
+                        )
+                        decor.systemUiVisibility = (
+                            View.SYSTEM_UI_FLAG_FULLSCREEN or
+                                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            )
+                    }
+
+                    override fun onHideCustomView() {
+                        val activity = viewContext.findActivity()
+                        val decor = activity?.window?.decorView as? android.widget.FrameLayout
+                        fullscreenView?.let { decor?.removeView(it) }
+                        fullscreenView = null
+                        fullscreenCallback?.onCustomViewHidden()
+                        fullscreenCallback = null
+                        decor?.systemUiVisibility = previousSystemUiVisibility
+                    }
+                }
                 setBackgroundColor(android.graphics.Color.BLACK)
                 setLayerType(View.LAYER_TYPE_HARDWARE, null)
                 // YouTube requires an HTTP Referer from Android WebView.
