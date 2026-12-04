@@ -29,6 +29,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -312,6 +313,7 @@ private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
                 webViewClient = WebViewClient()
                 webChromeClient = WebChromeClient()
                 setBackgroundColor(android.graphics.Color.BLACK)
+                setLayerType(View.LAYER_TYPE_HARDWARE, null)
                 // YouTube requires an HTTP Referer from Android WebView.
                 // Send the app package identity explicitly on the top-level embed request.
                 val embedUrl = "https://www.youtube.com/embed/$safeId?autoplay=0&controls=1&playsinline=1&rel=0&fs=1"
