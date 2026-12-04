@@ -19,8 +19,8 @@
       "category": "News",
       "streamUrl": "",
       "authorized": false,
-      "description": "Add the 11-character ID of this broadcaster's official live YouTube video after confirming the video is live and embedding is enabled. Direct streams require broadcaster authorization.",
-      "youtubeVideoId": ""
+      "description": "Official Geo News YouTube live video. Plays through the embedded YouTube player; availability and embedding are controlled by YouTube and the broadcaster.",
+      "youtubeVideoId": "t3fvgmDDmdc"
     },
     {
       "id": "dunya-news",
