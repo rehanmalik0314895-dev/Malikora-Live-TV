@@ -29,6 +29,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -307,6 +308,7 @@ private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = true
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webViewClient = WebViewClient()
                 webChromeClient = WebChromeClient()
                 setBackgroundColor(android.graphics.Color.BLACK)
@@ -331,7 +333,9 @@ private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
                     </body>
                     </html>
                 """.trimIndent()
-                loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+                // YouTube requires the embedding app to identify itself via the page Referer.
+                // For a bundled HTML page, Android's base URL supplies that identity.
+                loadDataWithBaseURL("https://com.malikora.livetv/", html, "text/html", "UTF-8", null)
             }
         },
         update = { webView ->
