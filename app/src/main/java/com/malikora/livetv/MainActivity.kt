@@ -29,6 +29,9 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import org.json.JSONObject
 
 private val PageBg = Color(0xFF090D12)
@@ -44,9 +47,12 @@ data class TvChannel(
     val category: String,
     val streamUrl: String,
     val authorized: Boolean,
-    val description: String
+    val description: String,
+    val youtubeVideoId: String = ""
 ) {
     val isPlayable: Boolean get() = authorized && streamUrl.isNotBlank()
+    val isYouTubePlayable: Boolean
+        get() = youtubeVideoId.matches(Regex("[A-Za-z0-9_-]{11}"))
 }
 
 private fun loadChannelCatalog(context: android.content.Context): List<TvChannel> {
@@ -61,7 +67,8 @@ private fun loadChannelCatalog(context: android.content.Context): List<TvChannel
                 category = item.getString("category"),
                 streamUrl = item.optString("streamUrl", ""),
                 authorized = item.optBoolean("authorized", false),
-                description = item.optString("description", "Official stream permission is pending.")
+                description = item.optString("description", "Official stream permission is pending."),
+                youtubeVideoId = item.optString("youtubeVideoId", "")
             )
         }
     } catch (_: Exception) {
@@ -215,7 +222,7 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
     var playerError by remember { mutableStateOf<String?>(null) }
     val player = remember(channel) {
         ExoPlayer.Builder(context).build().apply {
-            if (channel.isPlayable) {
+            if (channel.isPlayable && !channel.isYouTubePlayable) {
                 setMediaItem(MediaItem.fromUri(channel.streamUrl))
                 prepare()
                 playWhenReady = true
@@ -243,17 +250,26 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
-            if (channel.streamUrl.isNotBlank()) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { viewContext -> PlayerView(viewContext).apply { this.player = player } },
-                    update = { it.player = player }
-                )
-            } else {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                    Text("OFFICIAL STREAM PENDING", color = Accent, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text(channel.description, color = TextMuted, fontSize = 13.sp)
+            when {
+                channel.isYouTubePlayable -> {
+                    YouTubeEmbed(
+                        videoId = channel.youtubeVideoId,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                channel.isPlayable -> {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { viewContext -> PlayerView(viewContext).apply { this.player = player } },
+                        update = { it.player = player }
+                    )
+                }
+                else -> {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                        Text("OFFICIAL LIVE STREAM NOT CONFIGURED", color = Accent, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Text(channel.description, color = TextMuted, fontSize = 13.sp)
+                    }
                 }
             }
         }
@@ -266,10 +282,66 @@ private fun PlayerScreen(channel: TvChannel, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                if (channel.isPlayable) "Playing with the built-in Android player."
-                else "This channel will play here after the broadcaster authorizes an in-app stream.",
+                when {
+                    channel.isYouTubePlayable -> "Playing through the official YouTube embedded player. YouTube controls, branding and ads remain available."
+                    channel.isPlayable -> "Playing with the built-in Android player."
+                    else -> "Add a verified official YouTube live video ID (with embedding enabled), or an authorized direct stream, to activate this channel."
+                },
                 color = TextMuted, fontSize = 13.sp
             )
         }
     }
+}
+
+
+@Composable
+private fun YouTubeEmbed(videoId: String, modifier: Modifier = Modifier) {
+    val safeId = remember(videoId) {
+        if (videoId.matches(Regex("[A-Za-z0-9_-]{11}"))) videoId else ""
+    }
+
+    AndroidView(
+        modifier = modifier,
+        factory = { viewContext ->
+            WebView(viewContext).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = true
+                webViewClient = WebViewClient()
+                webChromeClient = WebChromeClient()
+                setBackgroundColor(android.graphics.Color.BLACK)
+                val html = """
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+                      <style>
+                        html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+                        iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
+                      </style>
+                    </head>
+                    <body>
+                      <iframe
+                        src="https://www.youtube.com/embed/$safeId?autoplay=0&controls=1&playsinline=1&rel=0&fs=1"
+                        title="YouTube live player"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                      </iframe>
+                    </body>
+                    </html>
+                """.trimIndent()
+                loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+            }
+        },
+        update = { webView ->
+            // The WebView is created for this selected channel; no external URL is accepted here.
+        },
+        onRelease = { webView ->
+            webView.stopLoading()
+            webView.loadUrl("about:blank")
+            webView.removeAllViews()
+            webView.destroy()
+        }
+    )
 }
